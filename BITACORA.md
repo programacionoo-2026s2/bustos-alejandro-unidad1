@@ -45,3 +45,4 @@ Registro cronológico de avances, dificultades técnicas y soluciones aplicadas 
 - Implementación de `promedio(nums ...float64)` retornando `(float64, error)` con `errors.New("Sin datos")` cuando `len(nums) == 0`, y salida formateada a dos decimales con `%.2f`.
 ## 04-taller2 · Calculadora CLI con `switch` y manejo de errores
 - Validación de cantidad de argumentos (`len(os.Args) != 4`) con salida en `os.Stderr` y código `os.Exit(2)`.
+- Implementación completa con `strconv.ParseFloat`, `switch op := os.Args[2]; op`, validación `b == 0` antes de dividir y pruebas de los 8 casos de salida (`0`, `1` y `2`).
