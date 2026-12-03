@@ -12,3 +12,4 @@
 - [03-tarea5](./03-tarea5) - Analizador de subtítulos accesibles en Go (Completado).
 
 - [05-taller1](./05-taller1) - Estadísticas de calificaciones con función variádica y error centinela (Completado).
+- [EJERCICIO 10 EVALUACION 1](./EJERCICIO%2010%20EVALUACION%201) - Función variádica `promedio` con validación de error sin datos.
