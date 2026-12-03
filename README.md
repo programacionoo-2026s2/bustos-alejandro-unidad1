@@ -13,3 +13,4 @@
 
 - [05-taller1](./05-taller1) - Estadísticas de calificaciones con función variádica y error centinela (Completado).
 - [EJERCICIO 10 EVALUACION 1](./EJERCICIO%2010%20EVALUACION%201) - Función variádica `promedio` con validación de error sin datos.
+- [04-taller2](./04-taller2) - Calculadora CLI con `switch`, validación de errores en `stderr` y códigos de salida.
