@@ -6,7 +6,9 @@ title Diagrama de clases - VET-NEXUS G2 Inventario seguro
 
 skinparam classAttributeIconSize 0
 
+' -------------------------------------------------------------------
 ' Enumeraciones
+' -------------------------------------------------------------------
 enum EstadoOperacion <<enumeration>> {
   PENDIENTE
   CONFIRMADA
@@ -19,7 +21,10 @@ enum TipoMovimiento <<enumeration>> {
   MERMA
 }
 
+' -------------------------------------------------------------------
 ' Clases del dominio (structs de Go)
+' -------------------------------------------------------------------
+' Propuesto: catalogo base identificado por SKU.
 class Articulo {
   + SKU: string
   + Nombre: string
@@ -28,6 +33,7 @@ class Articulo {
   + Obtener(sku: string): Articulo
 }
 
+' Disponible(reservado) = Unidades (fisico) - reservado.
 class Lote {
   + ID: string
   + SiteID: string
@@ -39,6 +45,8 @@ class Lote {
   + Disponible(reservado: int): int
 }
 
+' CitaID viene del modulo G1 (Atencion clinica): no se dibuja como
+' relacion en este diagrama y se conserva como atributo string.
 class Reserva {
   + ID: string
   + OperationID: string
@@ -50,6 +58,7 @@ class Reserva {
   + Consumir(operationID: string): error
 }
 
+' En SALIDA se vincula una reserva opcional; en ENTRADA y MERMA puede omitirse.
 class Movimiento {
   + ID: string
   + OperationID: string
@@ -63,6 +72,9 @@ class Movimiento {
   + AnexarMerma(loteID: string, cantidad: int, operationID: string): error
 }
 
+' Eventos []EventoOutbox no aparece como atributo porque es un slice
+' de partes contenidas: se modela como composicion (*--).
+' SiteID identifica la sede duena de todos los eventos contenidos.
 class Outbox {
   + SiteID: string
   --
@@ -70,6 +82,7 @@ class Outbox {
   + EfectosDe(operationID: string): Movimiento[]
 }
 
+' Propuesto: evento inmutable encolado para sincronizacion entre sedes.
 class EventoOutbox {
   + EventID: string
   + Tipo: string
@@ -79,18 +92,77 @@ class EventoOutbox {
   + Estado: EstadoOperacion
 }
 
+' -------------------------------------------------------------------
 ' Interfaz de Go
+' -------------------------------------------------------------------
 interface LotPolicy {
   + ChooseLot(lotes: Lote[], cantidad: int): Lote
 }
 
-' Clases que cumplen la interfaz LotPolicy
+' -------------------------------------------------------------------
+' Clases que cumplen la interfaz LotPolicy (estrategias sin estado)
+' -------------------------------------------------------------------
+' PoliticaFIFO: elige el lote vigente que ingreso primero (menor FechaIngreso).
 class PoliticaFIFO {
   + ChooseLot(lotes: Lote[], cantidad: int): Lote
 }
 
+' PoliticaFEFO: elige el lote vigente que vence primero (menor FechaCaducidad).
 class PoliticaFEFO {
   + ChooseLot(lotes: Lote[], cantidad: int): Lote
 }
+
+' -------------------------------------------------------------------
+' Relaciones entre clases, composicion y multiplicidades
+' -------------------------------------------------------------------
+Articulo "1" -- "0..*" Lote : agrupa
+Lote "1" -- "0..*" Reserva : respalda
+Lote "1" -- "0..*" Movimiento : registra
+Reserva "0..1" -- "0..*" Movimiento : origina
+Outbox "1" *-- "0..*" EventoOutbox : contiene
+
+' -------------------------------------------------------------------
+' Uso de enumeraciones
+' -------------------------------------------------------------------
+Movimiento ..> TipoMovimiento : usa
+Movimiento ..> EstadoOperacion : usa
+EventoOutbox ..> EstadoOperacion : usa
+
+' -------------------------------------------------------------------
+' Realizacion de interfaz (Go no usa herencia --|>)
+' -------------------------------------------------------------------
+PoliticaFIFO ..|> LotPolicy
+PoliticaFEFO ..|> LotPolicy
+
+' Dependencias de comportamiento
+LotPolicy ..> Lote : selecciona
+Outbox ..> Movimiento : consulta efectos
+
+' -------------------------------------------------------------------
+' Justificaciones de diseno
+' -------------------------------------------------------------------
+' 1. Composicion vs. asociacion: La relacion Outbox "1" *-- "0..*" EventoOutbox
+'    es composicion (rombo lleno) y no asociacion simple porque en Go Outbox
+'    contiene el slice Eventos []EventoOutbox como partes internas de la cola
+'    de salida de una sede. Un EventoOutbox no se comparte entre distintos
+'    Outbox ni existe fuera del Outbox que lo origina y gestiona su estado.
+'    En cambio, Articulo -- Lote y Lote -- Reserva usan asociacion (--) porque
+'    el articulo y el lote mantienen su propia identidad y ciclo de vida.
+'
+' 2. Multiplicidad concreta: Se eligio Reserva "0..1" -- "0..*" Movimiento porque
+'    ReservaID en Movimiento es opcional: un movimiento de ENTRADA o MERMA puede
+'    no estar asociado a ninguna reserva (0), mientras que una SALIDA vinculada
+'    a una cita referencia una reserva (1). A su vez, una reserva puede tener
+'    ningun movimiento aun (0, recien creada o cancelada) o generar uno o mas
+'    movimientos registrados en el historial (*). De igual forma, Articulo "1"
+'    -- "0..*" Lote permite registrar un articulo antes de recibir su primer lote.
+'
+' 3. Campo ID ajeno omitido como atributo: Los campos SKU (en Lote), LoteID
+'    (en Reserva y Movimiento) y ReservaID (en Movimiento) no se escriben como
+'    atributos porque apuntan a otros structs definidos dentro del mismo modulo
+'    G2; se dibujan como relaciones para mostrar la dependencia y multiplicidad
+'    sin duplicar informacion. Los identificadores propios (Articulo.SKU, Lote.ID,
+'    Reserva.ID, Movimiento.ID y EventoOutbox.EventID) si se conservan, al igual
+'    que Reserva.CitaID, que proviene del modulo G1 y no tiene clase en G2.
 
 @enduml
