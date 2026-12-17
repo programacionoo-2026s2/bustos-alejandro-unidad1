@@ -53,3 +53,5 @@ Registro cronológico de avances, dificultades técnicas y soluciones aplicadas 
 
 ## 08-TAREA1-G2 · Diagrama de clases VET-NEXUS (G2 Inventario seguro)
 - Modelado en PlantUML (`bustos-alejandro-G2.puml`) de `Articulo`, `Lote`, `Reserva`, `Movimiento`, `Outbox` y `EventoOutbox`, la interfaz `LotPolicy` cumplida por `PoliticaFIFO` y `PoliticaFEFO` (`..|>`), enumeraciones `EstadoOperacion` y `TipoMovimiento`, composición `Outbox *-- EventoOutbox`, `Reserva.CitaID` mantenido como atributo externo de G1, omisión de ID ajenos y del slice `Eventos`, y las tres justificaciones en comentarios.
+## 08-autonomo · Sistema de préstamos Biblioteca UIDE
+- Implementación en `S8_Bustos_Alejandro.go` de `Libro`, `Biblioteca`, errores centinela `ErrNoDisponible` y `ErrNoEncontrado` (verificados con `errors.Is`), receptores por puntero/valor y búsqueda por índice devolviendo `&b.Libros[i]`.
