@@ -1,0 +1,96 @@
+@startuml
+' Grupo: G2
+' Autor: Bustos Alejandro
+' Sistema: VET-NEXUS - Inventario seguro
+title Diagrama de clases - VET-NEXUS G2 Inventario seguro
+
+skinparam classAttributeIconSize 0
+
+' Enumeraciones
+enum EstadoOperacion <<enumeration>> {
+  PENDIENTE
+  CONFIRMADA
+  CONFLICTO
+}
+
+enum TipoMovimiento <<enumeration>> {
+  ENTRADA
+  SALIDA
+  MERMA
+}
+
+' Clases del dominio (structs de Go)
+class Articulo {
+  + SKU: string
+  + Nombre: string
+  --
+  + Crear(sku: string, nombre: string): error
+  + Obtener(sku: string): Articulo
+}
+
+class Lote {
+  + ID: string
+  + SiteID: string
+  + Unidades: int
+  + FechaIngreso: time.Time
+  + FechaCaducidad: time.Time
+  --
+  + Vigente(hoy: time.Time): bool
+  + Disponible(reservado: int): int
+}
+
+class Reserva {
+  + ID: string
+  + OperationID: string
+  + CitaID: string
+  + Cantidad: int
+  --
+  + Reservar(cantidad: int, citaID: string, operationID: string): error
+  + Cancelar(operationID: string): error
+  + Consumir(operationID: string): error
+}
+
+class Movimiento {
+  + ID: string
+  + OperationID: string
+  + Tipo: TipoMovimiento
+  + Cantidad: int
+  + Fecha: time.Time
+  + Estado: EstadoOperacion
+  --
+  + AnexarEntrada(loteID: string, cantidad: int, operationID: string): error
+  + AnexarSalida(loteID: string, reservaID: string, cantidad: int, operationID: string): error
+  + AnexarMerma(loteID: string, cantidad: int, operationID: string): error
+}
+
+class Outbox {
+  + SiteID: string
+  --
+  + Pendientes(): EventoOutbox[]
+  + EfectosDe(operationID: string): Movimiento[]
+}
+
+class EventoOutbox {
+  + EventID: string
+  + Tipo: string
+  + PayloadHash: string
+  + Version: int
+  + OccurredAt: time.Time
+  + Estado: EstadoOperacion
+}
+
+' Interfaz de Go
+interface LotPolicy {
+  + ChooseLot(lotes: Lote[], cantidad: int): Lote
+}
+
+' Clases que cumplen la interfaz LotPolicy
+class PoliticaFIFO {
+  + ChooseLot(lotes: Lote[], cantidad: int): Lote
+}
+
+class PoliticaFEFO {
+  + ChooseLot(lotes: Lote[], cantidad: int): Lote
+}
+
+@enduml
