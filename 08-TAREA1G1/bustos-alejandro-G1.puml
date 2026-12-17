@@ -1,0 +1,149 @@
+@startuml
+' Grupo: G1
+' Autor: Bustos Alejandro
+' Sistema: VET-NEXUS - Atencion clinica
+title Diagrama de clases - VET-NEXUS G1 Atencion clinica
+
+skinparam classAttributeIconSize 0
+
+' -------------------------------------------------------------------
+' Enumeraciones
+' -------------------------------------------------------------------
+enum EstadoOperacion <<enumeration>> {
+  PENDIENTE
+  CONFIRMADA
+  CONFLICTO
+}
+
+' Propuesto por el grupo G1 (minimo 3 valores).
+' Transiciones validas en Cita.CambiarEstado:
+' PROGRAMADA -> EN_ATENCION -> COMPLETADA, o PROGRAMADA/EN_ATENCION -> CANCELADA.
+enum EstadoCita <<enumeration>> {
+  PROGRAMADA
+  EN_ATENCION
+  COMPLETADA
+  CANCELADA
+}
+
+' -------------------------------------------------------------------
+' Clases del dominio (structs de Go)
+' -------------------------------------------------------------------
+class Tutor {
+  + ID: string
+  + Alias: string
+}
+
+class Mascota {
+  + ID: string
+  + Alias: string
+  + Especie: string
+}
+
+class Cita {
+  + ID: string
+  + Sede: string
+  + Fecha: time.Time
+  + Estado: EstadoCita
+  --
+  + CambiarEstado(nuevo: EstadoCita): error
+}
+
+' Los eventos solo se anexan (no define metodos de modificacion).
+' Nota: se incluye SiteID para cumplir el contexto VET-NEXUS
+' (cada operacion lleva event_id y site_id de la sede duena).
+' No es un ID ajeno porque no existe una clase Sede en el modulo G1.
+class AtencionEvent {
+  + EventID: string
+  + SiteID: string
+  + Nota: string
+  + Actor: string
+  + FechaUTC: time.Time
+  + Version: int
+  + Estado: EstadoOperacion
+}
+
+' -------------------------------------------------------------------
+' Interfaces de Go
+' -------------------------------------------------------------------
+interface AtencionRepository {
+  + SaveEvent(e: AtencionEvent): error
+  + ListByPet(mascotaID: string): AtencionEvent[]
+  + EventExists(eventID: string): bool
+}
+
+interface SyncTransport {
+  + SendBatch(eventos: AtencionEvent[]): error
+  + AckBatch(ids: string[]): error
+  + MarkConflict(eventID: string): error
+}
+
+' -------------------------------------------------------------------
+' Clases que cumplen las interfaces (implementaciones concretas)
+' -------------------------------------------------------------------
+class RepositorioLocal {
+  + SiteID: string
+  + RutaDB: string
+  --
+  + SaveEvent(e: AtencionEvent): error
+  + ListByPet(mascotaID: string): AtencionEvent[]
+  + EventExists(eventID: string): bool
+}
+
+class TransporteSyncHTTP {
+  + SiteID: string
+  + Endpoint: string
+  --
+  + SendBatch(eventos: AtencionEvent[]): error
+  + AckBatch(ids: string[]): error
+  + MarkConflict(eventID: string): error
+}
+
+' -------------------------------------------------------------------
+' Relaciones entre clases, composicion y multiplicidades
+' -------------------------------------------------------------------
+Tutor "1" -- "1..*" Mascota : posee
+Mascota "1" -- "0..*" Cita : agenda
+Cita "1" *-- "0..*" AtencionEvent : registra
+
+' -------------------------------------------------------------------
+' Uso de enumeraciones
+' -------------------------------------------------------------------
+Cita ..> EstadoCita : usa
+AtencionEvent ..> EstadoOperacion : usa
+
+' -------------------------------------------------------------------
+' Realizacion de interfaces (Go no usa herencia --|>)
+' -------------------------------------------------------------------
+RepositorioLocal ..|> AtencionRepository
+TransporteSyncHTTP ..|> SyncTransport
+
+' Dependencias de las interfaces hacia la entidad que manipulan
+AtencionRepository ..> AtencionEvent : persiste
+SyncTransport ..> AtencionEvent : transmite
+
+' -------------------------------------------------------------------
+' Justificaciones de diseno
+' -------------------------------------------------------------------
+' 1. Composicion vs. asociacion: La relacion Cita "1" *-- "0..*" AtencionEvent
+'    es composicion (rombo lleno) y no asociacion simple porque cada evento de
+'    atencion nace y tiene sentido unicamente dentro de una cita clinica concreta.
+'    A diferencia de Mascota frente a Tutor (o Cita frente a Mascota), que
+'    existen de manera independiente y usan asociacion (--), los eventos anexados
+'    no se comparten entre citas ni subsisten fuera del registro de su cita.
+'
+' 2. Multiplicidad concreta: Se eligio Mascota "1" -- "0..*" Cita porque una
+'    mascota recien registrada puede no tener citas todavia (0) o acumular varias
+'    a lo largo de su historial clinico (*), mientras que cada cita corresponde a
+'    una sola mascota (1). De forma similar, Tutor "1" -- "1..*" Mascota exige
+'    que todo tutor registrado en la clinica tenga al menos una mascota activa.
+'
+' 3. Campo ID ajeno omitido como atributo: Los campos TutorID (en Mascota),
+'    MascotaID (en Cita) y CitaID (en AtencionEvent) no aparecen como atributos
+'    dentro de sus clases porque son referencias a otros structs del mismo modulo
+'    G1. En UML esas referencias se modelan como relaciones hacia la clase duena
+'    (Tutor -- Mascota, Mascota -- Cita y Cita *-- AtencionEvent) para mostrar
+'    la cardinalidad y la dependencia estructural, evitando duplicar el enlace.
+'    En cambio, los identificadores propios (Tutor.ID, Mascota.ID, Cita.ID y
+'    AtencionEvent.EventID) si se conservan como atributos.
+
+@enduml
