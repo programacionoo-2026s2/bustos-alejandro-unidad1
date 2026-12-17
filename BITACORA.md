@@ -48,3 +48,8 @@ Registro cronológico de avances, dificultades técnicas y soluciones aplicadas 
 - Implementación completa con `strconv.ParseFloat`, `switch op := os.Args[2]; op`, validación `b == 0` antes de dividir y pruebas de los 8 casos de salida (`0`, `1` y `2`).
 ## 07-taller1 · Structs, punteros y anidación
 - Definición de los structs `Autor` y `Libro` (con `Autor` anidado) y creación de `l1` por nombres de campo (mostrando valor cero vacío en `Autor`) y `l2` de forma posicional.
+## 08-TAREA1G1 · Diagrama de clases VET-NEXUS (G1 Atención clínica)
+- Modelado en PlantUML (`bustos-alejandro-G1.puml`) de `Tutor`, `Mascota`, `Cita` y `AtencionEvent`, las interfaces `AtencionRepository` y `SyncTransport` con sus realizaciones (`RepositorioLocal`, `TransporteSyncHTTP`), enumeraciones `EstadoOperacion` y `EstadoCita`, composición `Cita *-- AtencionEvent`, omisión de ID ajenos como atributos y las tres justificaciones en comentarios.
+
+## 08-TAREA1-G2 · Diagrama de clases VET-NEXUS (G2 Inventario seguro)
+- Modelado en PlantUML (`bustos-alejandro-G2.puml`) de `Articulo`, `Lote`, `Reserva`, `Movimiento`, `Outbox` y `EventoOutbox`, la interfaz `LotPolicy` cumplida por `PoliticaFIFO` y `PoliticaFEFO` (`..|>`), enumeraciones `EstadoOperacion` y `TipoMovimiento`, composición `Outbox *-- EventoOutbox`, `Reserva.CitaID` mantenido como atributo externo de G1, omisión de ID ajenos y del slice `Eventos`, y las tres justificaciones en comentarios.

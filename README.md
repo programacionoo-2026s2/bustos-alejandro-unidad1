@@ -15,3 +15,5 @@
 - [EJERCICIO 10 EVALUACION 1](./EJERCICIO%2010%20EVALUACION%201) - Función variádica `promedio` con validación de error sin datos.
 - [04-taller2](./04-taller2) - Calculadora CLI con `switch`, validación de errores en `stderr` y códigos de salida.
 - [07-taller1](./07-taller1) - Structs `Autor` y `Libro`, creación por nombre/posicional, paso por copia vs. puntero y anidación.
+- [08-TAREA1G1](./08-TAREA1G1) - Diagrama de clases PlantUML del módulo G1 (Atención clínica) de VET-NEXUS.
+- [08-TAREA1-G2](./08-TAREA1-G2) - Diagrama de clases PlantUML del módulo G2 (Inventario seguro) de VET-NEXUS.
