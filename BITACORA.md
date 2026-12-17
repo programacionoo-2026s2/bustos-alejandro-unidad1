@@ -46,3 +46,5 @@ Registro cronológico de avances, dificultades técnicas y soluciones aplicadas 
 ## 04-taller2 · Calculadora CLI con `switch` y manejo de errores
 - Validación de cantidad de argumentos (`len(os.Args) != 4`) con salida en `os.Stderr` y código `os.Exit(2)`.
 - Implementación completa con `strconv.ParseFloat`, `switch op := os.Args[2]; op`, validación `b == 0` antes de dividir y pruebas de los 8 casos de salida (`0`, `1` y `2`).
+## 07-taller1 · Structs, punteros y anidación
+- Definición de los structs `Autor` y `Libro` (con `Autor` anidado) y creación de `l1` por nombres de campo (mostrando valor cero vacío en `Autor`) y `l2` de forma posicional.
