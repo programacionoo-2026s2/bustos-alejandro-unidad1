@@ -55,3 +55,5 @@ Registro cronológico de avances, dificultades técnicas y soluciones aplicadas 
 - Modelado en PlantUML (`bustos-alejandro-G2.puml`) de `Articulo`, `Lote`, `Reserva`, `Movimiento`, `Outbox` y `EventoOutbox`, la interfaz `LotPolicy` cumplida por `PoliticaFIFO` y `PoliticaFEFO` (`..|>`), enumeraciones `EstadoOperacion` y `TipoMovimiento`, composición `Outbox *-- EventoOutbox`, `Reserva.CitaID` mantenido como atributo externo de G1, omisión de ID ajenos y del slice `Eventos`, y las tres justificaciones en comentarios.
 ## 08-autonomo · Sistema de préstamos Biblioteca UIDE
 - Implementación en `S8_Bustos_Alejandro.go` de `Libro`, `Biblioteca`, errores centinela `ErrNoDisponible` y `ErrNoEncontrado` (verificados con `errors.Is`), receptores por puntero/valor y búsqueda por índice devolviendo `&b.Libros[i]`.
+## 06-tarea1U2 · Ventas por categoría
+- Implementación en `ventas.go` con `claves`, `recargar`, cálculo de totales, consulta comma-ok para `Lacteos`, eliminación con `delete` para totales `< 5` y `README.md` de 4 líneas.

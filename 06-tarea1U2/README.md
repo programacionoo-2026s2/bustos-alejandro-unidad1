@@ -1,0 +1,5 @@
+# 06-tarea1U2: Ventas por categoría
+1. Agrupar con append: en Go, leer una clave inexistente en un map devuelve el valor cero del tipo (`nil` para `[]float64`), y `append` acepta un slice `nil` para crear y asignar el nuevo slice en `ventas[c]`.
+2. Orden del map: `claves` ordena las claves con `sort.Strings` porque la iteración sobre un map en Go tiene orden aleatorio; recorrerlo directo haría variable el orden de impresión y del ganador.
+3. Alias: un slice es un encabezado con puntero al arreglo subyacente; `recargar` modifica los elementos en ese arreglo compartido, por lo que `ventas["Aseo"]` cambia sin retornar nada.
+4. Comma-ok y delete: sin comma-ok, `ventas["Lacteos"]` devolvería `nil` (longitud 0) sin indicar si existe; `delete` sobre una clave inexistente no hace nada y no produce error.

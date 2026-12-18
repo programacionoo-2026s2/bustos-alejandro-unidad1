@@ -18,3 +18,4 @@
 - [08-TAREA1G1](./08-TAREA1G1) - Diagrama de clases PlantUML del módulo G1 (Atención clínica) de VET-NEXUS.
 - [08-TAREA1-G2](./08-TAREA1-G2) - Diagrama de clases PlantUML del módulo G2 (Inventario seguro) de VET-NEXUS.
 - [08-autonomo](./08-autonomo) - Sistema de préstamos "Biblioteca UIDE" en Go con receptores por valor y puntero, búsqueda con `&b.Libros[i]` y errores centinela.
+- [06-tarea1U2](./06-tarea1U2) - Agrupación de ventas por categoría en Go con `map[string][]float64`, totales, alias en slices y `delete`.
